@@ -39,28 +39,7 @@ struct field_data {
 };
 
 static
-unsigned int (*save_func_kernel)(unsigned long *store, unsigned int size,
-				unsigned int skipnr);
-static
 unsigned int (*save_func_user)(unsigned long *store, unsigned int size);
-
-static
-int init_type_callstack_kernel(void)
-{
-	unsigned long func;
-	const char *func_name = "stack_trace_save";
-
-	if (save_func_kernel)
-		return 0;
-	func = kallsyms_lookup_funcptr(func_name);
-	if (!func) {
-		printk(KERN_WARNING "LTTng: symbol lookup failed: %s\n",
-				func_name);
-		return -EINVAL;
-	}
-	save_func_kernel = (void *) func;
-	return 0;
-}
 
 static
 int init_type_callstack_user(void)
@@ -85,7 +64,8 @@ int init_type(enum lttng_cs_ctx_modes mode)
 {
 	switch (mode) {
 	case CALLSTACK_KERNEL:
-		return init_type_callstack_kernel();
+		/* No function pointer to initialize for callstack-kernel. */
+		return 0;
 	case CALLSTACK_USER:
 		return init_type_callstack_user();
 	default:
@@ -172,7 +152,7 @@ size_t lttng_callstack_sequence_get_size(void *priv, struct lttng_kernel_probe_c
 	case CALLSTACK_KERNEL:
 		/* do the real work and reserve space */
 		irq_ibt_state = wrapper_irq_ibt_save();
-		trace->nr_entries = save_func_kernel(trace->entries,
+		trace->nr_entries = stack_trace_save(trace->entries,
 						MAX_ENTRIES, 0);
 		wrapper_irq_ibt_restore(irq_ibt_state);
 		break;
