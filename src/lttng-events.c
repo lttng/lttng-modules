@@ -90,10 +90,9 @@ void synchronize_trace(void)
 	synchronize_rcu();
 #else
 	synchronize_sched();
-#endif
-
-#ifdef CONFIG_PREEMPT_RT_FULL
+# ifdef CONFIG_PREEMPT_RT_FULL
 	synchronize_rcu();
+# endif
 #endif
 }
 
