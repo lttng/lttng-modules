@@ -23,6 +23,20 @@
 #include <lttng/tracer-core.h>
 #include <lttng/tp-mempool.h>
 
+#if (LTTNG_LINUX_VERSION_CODE >= LTTNG_KERNEL_VERSION(7,0,0))
+# include <linux/cleanup.h>
+
+/*
+ * Starting from kernel v7.0, tracepoints use srcu_fast_notrace to
+ * protect tracing. Disable preemption internally within the probe for
+ * those kernels to preserve the per-CPU data structure behavior for
+ * now.
+ */
+#define lttng_guard_preempt_notrace() guard(preempt_notrace)()
+#else
+#define lttng_guard_preempt_notrace()
+#endif
+
 #define __LTTNG_NULL_STRING	"(null)"
 
 #undef PARAMS
@@ -1142,6 +1156,7 @@ static void __event_probe__##_name(_data_proto)						\
 				from_kgid_munged(current_user_ns(), current_gid()))))	\
 			return;								\
 	}										\
+	lttng_guard_preempt_notrace();							\
 	__orig_dynamic_len_offset = this_cpu_ptr(&lttng_dynamic_len_stack)->offset;	\
 	__dynamic_len_idx = __orig_dynamic_len_offset;					\
 	_code_pre									\
