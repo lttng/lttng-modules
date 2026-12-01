@@ -84,7 +84,10 @@ int lttng_event_recorder_metadata_statedump(struct lttng_kernel_event_common *ev
 
 void synchronize_trace(void)
 {
-#if (LTTNG_LINUX_VERSION_CODE >= LTTNG_KERNEL_VERSION(5,1,0) || \
+#if LTTNG_LINUX_VERSION_CODE >= LTTNG_KERNEL_VERSION(6,13,0)
+	synchronize_rcu_tasks_trace();
+	synchronize_rcu();
+#elif (LTTNG_LINUX_VERSION_CODE >= LTTNG_KERNEL_VERSION(5,1,0) || \
 	LTTNG_RHEL_KERNEL_RANGE(4,18,0,193,0,0, 4,19,0,0,0,0))
 	synchronize_rcu();
 #else
