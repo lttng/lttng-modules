@@ -227,8 +227,17 @@ obj-$(CONFIG_LTTNG) += lttng-probe-workqueue.o
 
 obj-$(CONFIG_LTTNG) += lttng-probe-writeback.o
 
+# CONFIG_PREEMPTIRQ_EVENTS was renamed to CONFIG_PREEMPTIRQ_TRACEPOINTS in v4.19
+LTTNG_PREEMPTIRQ_PROBE =
 ifneq ($(CONFIG_PREEMPTIRQ_EVENTS),)
-  obj-$(CONFIG_LTTNG) += lttng-probe-preemptirq.o
+LTTNG_PREEMPTIRQ_PROBE = y
 endif # CONFIG_PREEMPTIRQ_EVENTS
+ifneq ($(CONFIG_PREEMPTIRQ_TRACEPOINTS),)
+LTTNG_PREEMPTIRQ_PROBE = y
+endif # CONFIG_PREEMPTIRQ_TRACEPOINTS
+
+ifneq ($(LTTNG_PREEMPTIRQ_PROBE),)
+  obj-$(CONFIG_LTTNG) += lttng-probe-preemptirq.o
+endif # LTTNG_PREEMPTIRQ_PROBE
 
 # vim:syntax=make
