@@ -2,7 +2,11 @@
 //
 // SPDX-License-Identifier: GPL-2.0-only
 
-#ifdef CONFIG_PREEMPTIRQ_EVENTS
+/*
+ * CONFIG_PREEMPTIRQ_EVENTS was renamed to CONFIG_PREEMPTIRQ_TRACEPOINTS in
+ * v4.19
+ */
+#if defined(CONFIG_PREEMPTIRQ_EVENTS) || defined(CONFIG_PREEMPTIRQ_TRACEPOINTS)
 
 #undef TRACE_SYSTEM
 #define TRACE_SYSTEM preemptirq
@@ -100,4 +104,4 @@ LTTNG_TRACEPOINT_EVENT_INSTANCE_MAP(preemptirq_template, preempt_enable,
 /* This part must be outside protection */
 #include <lttng/define_trace.h>
 
-#endif /* CONFIG_PREEMPTIRQ_EVENTS */
+#endif /* CONFIG_PREEMPTIRQ_EVENTS || CONFIG_PREEMPTIRQ_TRACEPOINTS */
